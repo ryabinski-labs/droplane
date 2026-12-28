@@ -35,7 +35,7 @@ Droplane is a free, open-source Mac app that copies files between an Android pho
 - You use an iPhone. This app is for Android.
 - You need to sync, back up, or mirror the whole phone. Droplane copies the files you choose.
 - You run macOS 13 or older. Droplane needs macOS 14 or later.
-- Another phone manager (Android File Transfer, Samsung Smart Switch) is open. Only one app can use the phone at a time, so quit it first.
+- Another phone manager (Android File Transfer, Samsung Smart Switch) is open. Only one app can use the phone at a time, so quit it first. Droplane tells you which app has the phone, and takes it back from macOS's own camera import service by itself.
 
 ### Alternatives
 
