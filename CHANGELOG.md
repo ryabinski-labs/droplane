@@ -4,6 +4,8 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
 ### Security
 
 - Added a mutation fuzzer for the parsers that read phone filenames and thumbnail bytes; CI runs it weekly and on TransferCore changes.
@@ -62,7 +64,8 @@ First pre-release. Ad-hoc signed, Apple Silicon only; not yet notarized.
 - Rename, new folder, and delete on the phone.
 - Demo Phone for trying the app without a device.
 
-[Unreleased]: https://github.com/ryabinski-labs/droplane/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/ryabinski-labs/droplane/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ryabinski-labs/droplane/releases/tag/v0.2.0
 [0.1.2]: https://github.com/ryabinski-labs/droplane/releases/tag/v0.1.2
 [0.1.1]: https://github.com/ryabinski-labs/droplane/releases/tag/v0.1.1
 [0.1.0]: https://github.com/ryabinski-labs/droplane/releases/tag/v0.1.0
