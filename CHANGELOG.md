@@ -18,6 +18,9 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ### Fixed
 
+- Droplane no longer gets stuck on "Another app is using your phone" when macOS's camera import service (`ptpcamerad`) has taken the phone, for example after Preview opens. Droplane stops the service and connects. If Photos or Image Capture is open, it asks first.
+- When another app has the phone, the message names it, and Droplane connects by itself once that app quits.
+- Waiting for a busy phone no longer leaks a USB connection every two seconds.
 - Portrait videos encoded as landscape frames with a rotation matrix now show Vertical instead of Horizontal. Droplane reads the MP4 `tkhd` matrix from a small head or tail fetch and falls back to the thumbnail.
 
 ## [0.1.2] - 2026-11-03

@@ -23,7 +23,12 @@ public struct StorageInfo: Identifiable, Hashable, Sendable {
 
 public enum DeviceError: Error, Equatable, LocalizedError, Sendable {
     case locked
-    case busy
+    /// Another app holds the phone; the name is the process's.
+    case busy(String)
+    /// This app is open and may be importing from the phone.
+    case importerOpen(String)
+    /// The phone is free but didn't answer.
+    case notResponding
     case disconnected
     case noSpaceOnPhone
     case noSpaceOnMac(needed: UInt64, available: UInt64)
@@ -33,7 +38,9 @@ public enum DeviceError: Error, Equatable, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .locked: return "Unlock your phone and choose File transfer (MTP) in the USB notification"
-        case .busy: return "Another app is using your phone. Quit Android File Transfer, Samsung Smart Switch, or any other phone manager, then press Refresh"
+        case .busy(let app): return "\(app) is using your phone. Quit it and Droplane will connect on its own"
+        case .importerOpen(let app): return "\(app) is open and may be importing from your phone. Quit it, or connect anyway to stop the import"
+        case .notResponding: return "Your phone isn't responding. Unlock it, unplug it, and plug it back in"
         case .disconnected: return "Phone disconnected"
         case .noSpaceOnPhone: return "Not enough space on the phone"
         case .noSpaceOnMac(let n, let a):

@@ -32,8 +32,9 @@ public enum MTPProbe {
         return err == LIBMTP_ERROR_NONE ? Int(n) : 0
     }
 
-    /// Opens the first MTP device. Throws `.busy` if another app holds it.
-    public static func openFirst() throws -> LibMTPDevice? {
+    /// Opens the first MTP device, taking it back from macOS's camera service if needed.
+    /// `importer` is an open app that could be importing from the phone; nil means don't ask.
+    public static func openFirst(importer: String? = nil) throws -> LibMTPDevice? {
         _ = initOnce
         mtpLock.lock(); defer { mtpLock.unlock() }
         var raw: UnsafeMutablePointer<LIBMTP_raw_device_t>?
@@ -41,8 +42,22 @@ public enum MTPProbe {
         let err = LIBMTP_Detect_Raw_Devices(&raw, &n)
         defer { free(raw) }
         guard err == LIBMTP_ERROR_NONE, n > 0, let raw else { return nil }
-        guard let dev = LIBMTP_Open_Raw_Device_Uncached(raw) else { throw DeviceError.busy }
-        return LibMTPDevice(dev)
+        // The service can restart and take the phone again before we open it. launchd delays a
+        // job that ran for under 10 seconds, so a second or third try wins.
+        for _ in 0..<4 {
+            let owner = USBOwner.current(of: raw[0])
+            switch PhoneClaim.decide(owner: owner, ownerPath: owner.flatMap { USBOwner.path(of: $0.pid) }, ownPID: getpid(), importer: importer) {
+            case .open:
+                if let dev = LIBMTP_Open_Raw_Device_Uncached(raw) { return LibMTPDevice(dev) }
+                // Free and still failed: the phone is at fault, unless someone took it just now.
+                if USBOwner.current(of: raw[0]) == nil { throw DeviceError.notResponding }
+            case .stopCameraService(let pid): USBOwner.stopCameraService(pid: pid, holding: raw[0])
+            case .askAboutImporter(let app): throw DeviceError.importerOpen(app)
+            case .heldBy(let app): throw DeviceError.busy(app)
+            case .stale: throw DeviceError.notResponding
+            }
+        }
+        throw DeviceError.busy("macOS's camera import service")
     }
 }
 

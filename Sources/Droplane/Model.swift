@@ -95,6 +95,8 @@ final class AppModel {
     /// Bumped whenever the phone or its storage list changes, so windows can re-target.
     private(set) var deviceGeneration = 0
     var hint: String?
+    /// An open app that may be importing from the phone, so connecting needs the user's OK.
+    private(set) var importerInTheWay: String?
     var showHidden = false
     var transfers: [TransferItem] = []
     /// Batches in the current queue run. It starts when the queue starts and clears
@@ -111,6 +113,7 @@ final class AppModel {
     private(set) var copiedVersion = 0
 
     @ObservationIgnored private var watching = false
+    @ObservationIgnored private var mayInterruptImport = false
     @ObservationIgnored private var queueRunning = false
     @ObservationIgnored private var applyAll: ConflictChoice?
     @ObservationIgnored private var conflictWaiter: CheckedContinuation<(ConflictChoice, Bool), Never>?
@@ -179,13 +182,27 @@ final class AppModel {
             return
         }
         if device != nil { return }
-        let result: Result<LibMTPDevice?, Error> = await Task.detached { Result { try MTPProbe.openFirst() } }.value
+        let importer = mayInterruptImport ? nil : Self.openImporter()
+        let result: Result<LibMTPDevice?, Error> = await Task.detached { Result { try MTPProbe.openFirst(importer: importer) } }.value
+        importerInTheWay = nil
         switch result {
-        case .success(let d?): await attach(d)
-        case .success(nil): hint = nil
-        case .failure(let e): hint = message(e)
+        case .success(let d?): mayInterruptImport = false; await attach(d)
+        case .success(nil): mayInterruptImport = false; hint = nil
+        case .failure(let e):
+            if case DeviceError.importerOpen(let app) = e { importerInTheWay = app }
+            hint = message(e)
         }
     }
+
+    /// Photos and Image Capture import through the camera service, so stopping it could cut an import short.
+    private static func openImporter() -> String? {
+        NSWorkspace.shared.runningApplications
+            .first { ["com.apple.Photos", "com.apple.Image_Capture"].contains($0.bundleIdentifier) }
+            .map { $0.localizedName ?? "Another app" }
+    }
+
+    /// "Connect Anyway": the next poll takes the phone even if an import is running.
+    func connectAnyway() { mayInterruptImport = true; importerInTheWay = nil; hint = nil }
 
     private func attach(_ d: MTPDevice) async {
         device = d

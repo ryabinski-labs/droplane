@@ -9,11 +9,11 @@
 
 | Level | Scenarios | red | green | blocked | obsolete |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| unit | 10 | 10 | 0 | 0 | 0 |
+| unit | 10 | 9 | 1 | 0 | 0 |
 | integration | 16 | 16 | 0 | 0 | 0 |
 | contract | 2 | 2 | 0 | 0 | 0 |
 | acceptance | 2 | 2 | 0 | 0 | 0 |
-| **total** | **30** | 30 | 0 | 0 | 0 |
+| **total** | **30** | 29 | 1 | 0 | 0 |
 
 ## Non-goals
 
@@ -57,12 +57,12 @@
 - **Test doubles:** fake device error
 - **Test:** `Tests/TransferCoreTests/ScenarioTests.swift::test_SC_001_c`
 
-#### SC-001-d — Busy interface shows quit-other-apps guidance  `unit` `red`
+#### SC-001-d — Busy interface shows quit-other-apps guidance  `unit` `green`
 
 - **Given** a device whose open call fails with the interface-claimed error
 - **When** DeviceMonitor handles the failure
 - **Then** state is .busy with the exact text
-- **Oracle:** message == 'Another app is using your phone. Quit Android File Transfer, Samsung Smart Switch, or any other phone manager, then press Refresh'
+- **Oracle:** message == 'Smart Switch is using your phone. Quit it and Droplane will connect on its own'
 - **Test doubles:** fake device error
 - **Test:** `Tests/TransferCoreTests/ScenarioTests.swift::test_SC_001_d`
 

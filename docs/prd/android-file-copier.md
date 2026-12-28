@@ -55,7 +55,7 @@ People who record video and photos with PrimeCam (https://primecam.app/) end up 
 - **[P0]** As a PrimeCam user, I want the phone to appear when I plug it in, so that I can browse it.
   - [ ] Given an unlocked Android phone in File transfer mode, when I connect it by USB, then within 5 seconds the phone pane lists its storages and its top-level folders.
   - [ ] Error: given the phone is locked or in charge-only mode, then the app shows "Unlock your phone and choose File transfer (MTP) in the USB notification" and a Refresh button, and lists nothing.
-  - [ ] Error: given another app holds the USB interface, then the app shows "Another app is using your phone. Quit Android File Transfer, Samsung Smart Switch, or any other phone manager, then press Refresh".
+  - [ ] Error: given another app holds the USB interface, then the app names it, e.g. "Smart Switch is using your phone. Quit it and Droplane will connect on its own". macOS's own camera service (`ptpcamerad`) is stopped automatically, unless Photos or Image Capture is open; then the app asks first with a Connect Anyway button.
 - **[P0]** As a user, I want to copy files and folders from the phone to a Mac folder, so that I can edit them.
   - [ ] Given a phone file selected and a Mac folder open, when I drag it to the Mac pane or press Cmd+C then Cmd+V, then the file appears in the queue with percent and MB/s, and a byte-identical copy (matching SHA-256) exists in the Mac folder when the queue item reads Done.
   - [ ] Given a file larger than 4 GB, when I copy it, then it completes with a matching SHA-256.

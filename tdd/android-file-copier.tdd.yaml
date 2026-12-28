@@ -62,9 +62,9 @@ requirements:
         given: a device whose open call fails with the interface-claimed error
         when: DeviceMonitor handles the failure
         then: state is .busy with the exact text
-        oracle: "message == 'Another app is using your phone. Quit Android File Transfer, Samsung Smart Switch, or any other phone manager, then press Refresh'"
+        oracle: "message == 'Smart Switch is using your phone. Quit it and Droplane will connect on its own'"
         doubles: fake device error
-        status: red
+        status: green
         negative: true
         tags: [errors]
   - id: REQ-002

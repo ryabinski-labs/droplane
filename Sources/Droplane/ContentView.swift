@@ -578,6 +578,9 @@ struct EmptyDeviceView: View {
             } actions: {
                 VStack(spacing: 8) {
                     Text("Droplane opens your phone as soon as it's ready.").font(.callout).foregroundStyle(.secondary)
+                    if model.importerInTheWay != nil {
+                        Button("Connect Anyway") { model.connectAnyway() }
+                    }
                     Button("Try the Demo Phone") { model.connectDemo() }
                 }
             }

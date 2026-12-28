@@ -32,9 +32,7 @@ final class TransferCoreTests: XCTestCase {
     /// SC-001-d [unit] Busy interface shows quit-other-apps guidance
     /// Given a device whose open call fails with the interface-claimed error; when DeviceMonitor handles the failure; then state is .busy with the exact text
     func test_SC_001_d() {
-        XCTExpectFailure("RED SC-001-d: not implemented", options: .init()) {
-            XCTFail("Oracle: message == 'Another app is using your phone. Quit Android File Transfer, Samsung Smart Switch, or any other phone manager, then press Refresh'")
-        }
+        XCTAssertEqual(DeviceError.busy("Smart Switch").errorDescription, "Smart Switch is using your phone. Quit it and Droplane will connect on its own")
     }
 
     /// SC-002-a [integration] Single file copies byte-identical
